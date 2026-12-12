@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/taskade/uri-parser/main/assets/social-preview.png" alt="Banner for taskade/uri-parser with the line A lossless URI parser, with or without a scheme. A code card imports parseUri and parses example.com/path into a uri node with an authority and a path. Chips name TypeScript, RFC 3986 and Unicode." width="640">
+</p>
+
 # URI Parser
 
 A lexer and parser for URIs with support for various URL forms, built with compiler design principles.
@@ -10,6 +14,12 @@ By [Stan Chang](https://lxcid.com/) ([@lxcid](https://github.com/lxcid)).
 [![License: MIT](https://img.shields.io/github/license/taskade/uri-parser?style=flat-square)](./LICENSE.md)
 
 Sibling: [`@taskade/temporal-parser`](https://github.com/taskade/temporal-parser) (same compiler approach for ISO 8601 / RFC 3339 / IXDTF).
+
+## Installation
+
+```bash
+npm install @taskade/uri-parser
+```
 
 ## When to use this
 
@@ -31,12 +41,6 @@ Use the platform `URL` / WHATWG parser unless you need a lossless AST, host-path
 - **Small footprint**: Lightweight and performant
 - **Dual module support**: ESM and CommonJS builds
 - **Well tested**: Comprehensive test coverage
-
-## Installation
-
-```bash
-npm install @taskade/uri-parser
-```
 
 ## Quick Start
 
