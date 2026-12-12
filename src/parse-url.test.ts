@@ -24,6 +24,17 @@ describe('parseUrl', () => {
     });
   });
 
+  it('should keep ? inside the query and the fragment', () => {
+    expect(parseUrl('https://Example.com/app?next=/a?b=1#/route?x=1')).toEqual({
+      kind: 'absolute',
+      scheme: 'https',
+      authority: { host: 'example.com' },
+      path: '/app',
+      query: 'next=/a?b=1',
+      fragment: '/route?x=1',
+    });
+  });
+
   it('should normalize numeric port strings', () => {
     const url = parseUrl('http://example.com:0080/path');
     expect(url).toEqual({

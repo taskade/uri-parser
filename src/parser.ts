@@ -353,8 +353,11 @@ class Parser {
    *
    * Currently, this is always set to true in practice, but the parameter is kept
    * for potential future use cases where stricter parsing might be needed.
+   *
+   * @param allowQuestionMark - if true, allow ? characters. RFC 3986 allows them
+   * inside a query and inside a fragment, but not in a path.
    */
-  private parsePath(allowSchemeChars = false): TextNode {
+  private parsePath(allowSchemeChars = false, allowQuestionMark = false): TextNode {
     const parts: string[] = [];
     const tokens: Token[] = [];
 
@@ -362,7 +365,8 @@ class Parser {
       this.peek().type === TokType.IDENT ||
       this.peek().type === TokType.Slash ||
       (allowSchemeChars && this.peek().type === TokType.At) ||
-      (allowSchemeChars && this.peek().type === TokType.Colon)
+      (allowSchemeChars && this.peek().type === TokType.Colon) ||
+      (allowQuestionMark && this.peek().type === TokType.QuestionMark)
     ) {
       const t = this.peek();
       parts.push(t.value);
@@ -404,7 +408,7 @@ class Parser {
 
     const questionMark = this.tryEat(TokType.QuestionMark);
     if (questionMark) {
-      const queryPath = this.parsePath(true); // Allow @ and : in query strings
+      const queryPath = this.parsePath(true, true); // Allow @, : and ? in query strings
       query = {
         kind: 'query',
         delimiter: questionMark,
@@ -415,7 +419,7 @@ class Parser {
 
     const hashToken = this.tryEat(TokType.Hash);
     if (hashToken) {
-      const fragmentPath = this.parsePath(true); // Allow @ and : in fragments
+      const fragmentPath = this.parsePath(true, true); // Allow @, : and ? in fragments
       fragment = {
         kind: 'fragment',
         delimiter: hashToken,
