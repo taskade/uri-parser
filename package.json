@@ -37,7 +37,11 @@
     "lexer",
     "compiler",
     "whatwg",
-    "rfc3986"
+    "rfc3986",
+    "url-parser",
+    "uri-parser",
+    "idn",
+    "typescript"
   ],
   "files": [
     "dist/cjs",
