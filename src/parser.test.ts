@@ -2194,5 +2194,28 @@ describe('parseUri', () => {
       expect(ast.fragment?.value.text).toBe('frag');
       validateUriAst(ast);
     });
+
+    it('should allow double slashes in path, query, and fragment', () => {
+      const absWithDoubleSlashPath = parseUri('https://example.com//foo//bar');
+      expect(classifyUri(absWithDoubleSlashPath)).toBe('absolute');
+      expect(absWithDoubleSlashPath.path.text).toBe('//foo//bar');
+      validateUriAst(absWithDoubleSlashPath);
+
+      const relPathWithDoubleSlash = parseUri('/a//b');
+      expect(classifyUri(relPathWithDoubleSlash)).toBe('absolute-path');
+      expect(relPathWithDoubleSlash.path.text).toBe('/a//b');
+      validateUriAst(relPathWithDoubleSlash);
+
+      const withDoubleSlashQueryAndFragment = parseUri(
+        'https://example.com/?redirect=https://other.com#https://other.com/x//y',
+      );
+      expect(withDoubleSlashQueryAndFragment.query?.value.text).toBe(
+        'redirect=https://other.com',
+      );
+      expect(withDoubleSlashQueryAndFragment.fragment?.value.text).toBe(
+        'https://other.com/x//y',
+      );
+      validateUriAst(withDoubleSlashQueryAndFragment);
+    });
   });
 });

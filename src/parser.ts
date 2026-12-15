@@ -361,6 +361,7 @@ class Parser {
     while (
       this.peek().type === TokType.IDENT ||
       this.peek().type === TokType.Slash ||
+      this.peek().type === TokType.DoubleSlash ||
       (allowSchemeChars && this.peek().type === TokType.At) ||
       (allowSchemeChars && this.peek().type === TokType.Colon)
     ) {
