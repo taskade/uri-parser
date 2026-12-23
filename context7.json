@@ -15,7 +15,7 @@
     "LICENSE.md"
   ],
   "rules": [
-    "Install the npm package @taskade/uri-parser. Use parseUri for a lossless AST with tokens. Use parseUrl for a validated URL with a lowercase scheme and host.",
+    "Install the npm package @taskade/uri-parser. Use parseUri for a lossless AST with tokens. Use parseUrl for a validated URL with a lowercase host, and a lowercase scheme when the input has one.",
     "parseUrl removes a default port only when the input has one of the schemes http, https, ws, wss, ftp or ssh. With no scheme, as in //example.com:80, it keeps the port.",
     "parseUri returns an AST with the kind uri. Call classifyUri to get the form: absolute, network-path, host-path, absolute-path or relative.",
     "parseUri throws ParseError for invalid syntax, and it stops at the first whitespace character. parseUrl throws UrlError when the input is not a URL or fails validation, and ParseError for invalid syntax.",
