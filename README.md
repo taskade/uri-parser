@@ -4,7 +4,7 @@
 
 # URI Parser
 
-A lexer and parser for URIs with support for various URL forms, built with compiler design principles.
+`@taskade/uri-parser` is a TypeScript lexer and parser for URIs and URLs (RFC 3986), with or without a scheme. It returns a lossless typed AST, has no runtime dependencies, and is built with compiler design principles.
 
 By [Stan Chang](https://lxcid.com/) ([@lxcid](https://github.com/lxcid)).
 
@@ -54,19 +54,19 @@ console.log(result);
 
 // Parse a network-path URL
 const schemeRelative = parseUri('//example.com:3000/path?x=1#y');
-// { kind: 'uri', authority: ..., path: '/path', ... }
+// { kind: 'uri', authority: ..., path: { kind: 'text', text: '/path', ... }, ... }
 
 // Parse a host-path URL (no scheme)
 const hostPath = parseUri('example.com/path');
-// { kind: 'uri', authority: ..., path: '/path' }
+// { kind: 'uri', authority: ..., path: { kind: 'text', text: '/path', ... } }
 
 // Parse an absolute path
 const absolutePath = parseUri('/path/to/resource');
-// { kind: 'uri', path: '/path/to/resource' }
+// { kind: 'uri', path: { kind: 'text', text: '/path/to/resource', ... } }
 
 // Parse a relative path
 const relative = parseUri('path/to/resource');
-// { kind: 'uri', path: 'path/to/resource' }
+// { kind: 'uri', path: { kind: 'text', text: 'path/to/resource', ... } }
 
 // Parse and normalize a URL (validates, lowercases host/scheme, strips default ports)
 const normalized = parseUrl('HTTPS://Example.com:443/path');
@@ -128,7 +128,7 @@ This parser follows the temporal-parser philosophy:
 ### What This Is NOT
 
 - This is NOT a WHATWG URL parser (though you could build one on top)
-- This does NOT normalize or validate URLs
+- `parseUri` does NOT normalize or validate URLs (`parseUrl` adds a small validation and normalization step)
 - This does NOT resolve relative URLs against base URLs
 - This does NOT perform percent-encoding/decoding
 
@@ -141,33 +141,33 @@ This parser follows the temporal-parser philosophy:
 
 ## Unicode Support
 
-The parser fully supports Unicode characters in all URI components:
+The parser fully supports Unicode characters in all URI components. The examples use `parseUrl`, which returns plain values. `parseUri` accepts the same inputs and returns the lossless AST with `kind: 'uri'`.
 
 ```typescript
-import { parseUri } from '@taskade/uri-parser';
+import { parseUrl } from '@taskade/uri-parser';
 
 // Internationalized Domain Names (IDN)
-parseUri('https://münchen.de/stadtplan');
+parseUrl('https://münchen.de/stadtplan');
 // { kind: 'absolute', scheme: 'https', authority: { host: 'münchen.de' }, path: '/stadtplan' }
 
 // Unicode in paths (Chinese)
-parseUri('http://example.com/文档/资料');
+parseUrl('http://example.com/文档/资料');
 // { kind: 'absolute', ..., path: '/文档/资料' }
 
 // Unicode in query strings (Japanese)
-parseUri('http://example.com?名前=田中');
+parseUrl('http://example.com?名前=田中');
 // { kind: 'absolute', ..., query: '名前=田中' }
 
 // Unicode in fragments (Russian)
-parseUri('http://example.com#введение');
+parseUrl('http://example.com#введение');
 // { kind: 'absolute', ..., fragment: 'введение' }
 
 // Emoji support
-parseUri('http://example.com/🎉/celebration');
+parseUrl('http://example.com/🎉/celebration');
 // { kind: 'absolute', ..., path: '/🎉/celebration' }
 
 // Mixed Unicode and ASCII
-parseUri('https://example.com/docs/文档?lang=中文#section-內容');
+parseUrl('https://example.com/docs/文档?lang=中文#section-內容');
 // All components support Unicode seamlessly
 ```
 
@@ -271,7 +271,7 @@ Parses a URL (not just a URI), validates it, and normalizes key components.
 - `{ kind: 'network-path', authority, path, query?, fragment? }`
 - `{ kind: 'host-path', authority, path, query?, fragment? }`
 
-**Throws:** `UrlError` if the input is not a URL or fails validation.
+**Throws:** `UrlError` if the input is not a URL or fails validation, and `ParseError` if the syntax is invalid (for example, an IPv6 address with no closing bracket).
 
 ### `nodeValue(node: TextNode | Query | Fragment | undefined): string | undefined`
 
@@ -352,6 +352,15 @@ If you need different semantics, you can:
 ## Related
 
 - [`@taskade/temporal-parser`](https://github.com/taskade/temporal-parser) — same compiler approach for ISO 8601, RFC 3339, and IXDTF
+
+## More from Taskade
+
+[Taskade](https://www.taskade.com) is a workspace for projects, AI agents and automations. This parser is one of its open source projects.
+
+- [Hosted MCP server](https://www.taskade.com/docs/mcp): connect an AI client to Taskade at `https://www.taskade.com/mcp`
+- [Agent skills](https://github.com/taskade/skills): `npx skills add taskade/skills`
+- [Taskade CLI](https://github.com/taskade/cli): `npx @taskade/cli plug` lists your AI clients and the command to connect each one
+- [App kit template](https://github.com/taskade/app-kit-template): a GitHub template for a Taskade Genesis app kit
 
 ## Contributing
 
