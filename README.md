@@ -253,6 +253,8 @@ The AST uses `TextNode` for text values, where `TextNode` is `{ kind: 'text', te
 
 **Throws:** `ParseError` if the input is invalid.
 
+`parseUri` stops at the first whitespace character and ignores the rest of the input, as `lexUri` does. `parseUrl` rejects such input.
+
 ### `classifyUri(ast: UriAst): UriForm`
 
 Classifies a parsed URI into one of: `absolute`, `network-path`, `host-path`, `absolute-path`, `relative`.
@@ -265,6 +267,9 @@ Parses a URL (not just a URI), validates it, and normalizes key components.
 - Lowercases scheme and authority host
 - Strips default ports for known schemes (http/https/ws/wss/ftp/ssh)
 - Validates numeric port range (1–65535)
+
+**Whitespace:** the result describes the whole input. Whitespace at the end is ignored, and whitespace at any other position throws `UrlError`.
+If your input can contain spaces, call `preprocessUri()` first. It trims the input and encodes each inner space as `%20`.
 
 **Returns:** A simplified AST (values only) for URL kinds:
 - `{ kind: 'absolute', scheme, authority, path, query?, fragment? }`
