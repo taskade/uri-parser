@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "URI Parser",
+  "description": "TypeScript lexer and parser for URIs and URLs (RFC 3986), with or without a scheme, that returns a lossless typed AST and exposes the lexer.",
+  "excludeFolders": ["src", "scripts", "node_modules", ".changeset", ".github"],
+  "excludeFiles": ["CHANGELOG.md", "CONTRIBUTING.md", "LICENSE.md"],
+  "rules": [
+    "Install the npm package @taskade/uri-parser. Use parseUri for a lossless AST with tokens, and parseUrl for a validated URL with a lowercase scheme and host and no default port.",
+    "parseUri returns an AST with the kind uri. Call classifyUri to get the form: absolute, network-path, host-path, absolute-path or relative.",
+    "parseUri throws ParseError for invalid syntax, and it stops at the first whitespace character. parseUrl throws UrlError when the input is not a URL or fails validation, and ParseError for invalid syntax.",
+    "The package does not resolve a relative URL against a base and does not decode percent-encoding. Use the platform URL class for that."
+  ]
+}
