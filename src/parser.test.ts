@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ParseError } from './errors.js';
 import { TokType } from './lexer-types.js';
 import { classifyUri, parseUri, validateUriAst } from './parser.js';
+import { stringifyUri } from './utils.js';
 
 describe('parseUri', () => {
   describe('scheme-relative URLs (network-path)', () => {
@@ -1309,6 +1310,36 @@ describe('parseUri', () => {
   });
 
   describe('edge cases', () => {
+    it('should allow ? inside a query', () => {
+      const ast = parseUri('http://example.com/search?redirect=/a?b=1');
+      expect(ast.path.text).toBe('/search');
+      expect(ast.query?.value.text).toBe('redirect=/a?b=1');
+      expect(ast.fragment).toBeUndefined();
+      validateUriAst(ast);
+    });
+
+    it('should allow ? inside a fragment', () => {
+      const ast = parseUri('http://example.com/#/route?x=1');
+      expect(ast.path.text).toBe('/');
+      expect(ast.query).toBeUndefined();
+      expect(ast.fragment?.value.text).toBe('/route?x=1');
+      validateUriAst(ast);
+    });
+
+    it('should keep ? in both a query and a fragment', () => {
+      const ast = parseUri('example.com/p?a=b?c#d?e');
+      expect(ast.path.text).toBe('/p');
+      expect(ast.query?.value.text).toBe('a=b?c');
+      expect(ast.fragment?.value.text).toBe('d?e');
+      validateUriAst(ast);
+    });
+
+    it('should round-trip a ? inside a query or fragment', () => {
+      for (const input of ['http://example.com/?a?b', 'http://example.com#a?b', '/p?a=b?c#d?e']) {
+        expect(stringifyUri(parseUri(input))).toBe(input);
+      }
+    });
+
     it('should parse empty query', () => {
       const ast = parseUri('http://example.com?');
       expect(classifyUri(ast)).toBe('absolute');
