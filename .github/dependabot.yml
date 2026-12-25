@@ -1,0 +1,18 @@
+# Dependabot changes the commit SHA and the version in the comment of each pinned action.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    ignore:
+      # changesets/action v2 stops with an error when the project uses Changesets CLI v2.
+      # Remove this block together with an update of @changesets/cli to v3.
+      - dependency-name: changesets/action
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: ci
