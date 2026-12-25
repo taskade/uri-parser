@@ -7,6 +7,7 @@
 // - Host validation: Requires non-empty hosts (except for file:// scheme)
 // - Normalization: Lowercases scheme/host, strips default ports
 // - URL-only: Rejects relative paths and absolute paths (requires authority)
+// - Whole input: Rejects whitespace, except at the end of the input
 //
 // Separation of concerns:
 // - parseUri(): Permissive parser, accepts any URI structure
@@ -149,6 +150,23 @@ function toUrlAst(ast: UriAst): ParsedUrl {
   }
 }
 
+/**
+ * Parse, validate and normalize a URL
+ *
+ * The result describes the whole input. Whitespace at the end of the input is ignored.
+ * Whitespace at any other position throws a UrlError. To encode spaces first, use
+ * preprocessUri().
+ *
+ * @param src - The URL string to parse
+ */
 export function parseUrl(src: string): ParsedUrl {
-  return toUrlAst(parseUri(src));
+  const url = toUrlAst(parseUri(src));
+
+  // The lexer stops at the first whitespace character and drops the rest of the input.
+  const position = src.trimEnd().search(/\s/);
+  if (position !== -1) {
+    throw new UrlError(`URL must not contain whitespace at position ${position}`);
+  }
+
+  return url;
 }
