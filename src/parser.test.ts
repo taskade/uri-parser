@@ -2212,6 +2212,13 @@ describe('parseUri', () => {
       expect(withDoubleSlashQueryAndFragment.query?.value.text).toBe('redirect=https://other.com');
       expect(withDoubleSlashQueryAndFragment.fragment?.value.text).toBe('https://other.com/x//y');
       validateUriAst(withDoubleSlashQueryAndFragment);
+
+      const withAtAfterDoubleSlash = parseUri('https://example.com//user@other.com//tail');
+      expect(classifyUri(withAtAfterDoubleSlash)).toBe('absolute');
+      expect(withAtAfterDoubleSlash.authority?.userinfo).toBeUndefined();
+      expect(withAtAfterDoubleSlash.authority?.host.text).toBe('example.com');
+      expect(withAtAfterDoubleSlash.path.text).toBe('//user@other.com//tail');
+      validateUriAst(withAtAfterDoubleSlash);
     });
   });
 });

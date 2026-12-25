@@ -234,6 +234,7 @@ class Parser {
       scanPos < this.allTokens.length &&
       this.allTokens[scanPos]!.type !== TokType.EOF &&
       this.allTokens[scanPos]!.type !== TokType.Slash &&
+      this.allTokens[scanPos]!.type !== TokType.DoubleSlash &&
       this.allTokens[scanPos]!.type !== TokType.QuestionMark &&
       this.allTokens[scanPos]!.type !== TokType.Hash
     ) {
@@ -253,6 +254,7 @@ class Parser {
       while (!this.at(TokType.At)) {
         if (
           this.at(TokType.Slash) ||
+          this.at(TokType.DoubleSlash) ||
           this.at(TokType.QuestionMark) ||
           this.at(TokType.Hash) ||
           this.eof()
