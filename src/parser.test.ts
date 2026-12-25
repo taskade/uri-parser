@@ -2209,12 +2209,8 @@ describe('parseUri', () => {
       const withDoubleSlashQueryAndFragment = parseUri(
         'https://example.com/?redirect=https://other.com#https://other.com/x//y',
       );
-      expect(withDoubleSlashQueryAndFragment.query?.value.text).toBe(
-        'redirect=https://other.com',
-      );
-      expect(withDoubleSlashQueryAndFragment.fragment?.value.text).toBe(
-        'https://other.com/x//y',
-      );
+      expect(withDoubleSlashQueryAndFragment.query?.value.text).toBe('redirect=https://other.com');
+      expect(withDoubleSlashQueryAndFragment.fragment?.value.text).toBe('https://other.com/x//y');
       validateUriAst(withDoubleSlashQueryAndFragment);
     });
   });
